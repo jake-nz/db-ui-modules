@@ -16,6 +16,25 @@ export const authorize = async (credentials: { username?: unknown; password?: un
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  useSecureCookies: process.env.NODE_ENV === "development" ? false : true,
+  cookies: {
+    sessionToken: {
+      name:
+        process.env.NODE_ENV === "development"
+          ? "next-auth.session-token"
+          : "__Secure-next-auth.session-token",
+      options: {
+        httpOnly: true,
+        sameSite: process.env.NODE_ENV === "development" ? "lax" : "none",
+        path: "/",
+        secure: process.env.NODE_ENV === "development" ? false : true,
+        domain:
+          process.env.NODE_ENV === "development"
+            ? undefined
+            : process.env.NEXTAUTH_FQDN,
+      },
+    },
+  },
   providers: [CredentialsProvider({ authorize })],
   callbacks: {
     jwt: async ({ token, user }) => {
