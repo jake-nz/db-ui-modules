@@ -10,13 +10,16 @@ import { signinWithCredentials } from '../actions/signinWithCredentials'
 export const Signin = () => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [unverified, setUnverified] = useState(false)
   const [form] = Form.useForm()
 
   const redirectPath = useSearchParams().get('redirect')
+  const signupHref = redirectPath ? `/auth/signup?redirect=${encodeURIComponent(redirectPath)}` : '/auth/signup'
 
   const login = async (credentials: { email: string; password: string }) => {
     setLoading(true)
     setError(null)
+    setUnverified(false)
     try {
       const response = await signinWithCredentials(credentials.email, credentials.password)
       if (!response.error) {
@@ -25,6 +28,7 @@ export const Signin = () => {
       } else {
         console.error(response.error)
         setError(response.error)
+        setUnverified(Boolean(response.unverified))
         setLoading(false)
       }
     } catch (error: any) {
@@ -36,7 +40,21 @@ export const Signin = () => {
   return (
     <AuthCard title="Sign In">
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
-        {error && <Alert message={error} type="error" />}
+        {error && (
+          <Alert
+            message={error}
+            type="error"
+            action={
+              unverified ? (
+                <Link href="/auth/verify-email">
+                  <Button size="small" type="primary">
+                    Resend link
+                  </Button>
+                </Link>
+              ) : undefined
+            }
+          />
+        )}
         <Form
           form={form}
           labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}
@@ -66,6 +84,13 @@ export const Signin = () => {
             </Button>
           </Form.Item>
         </Form>
+
+        <Space direction="vertical" size="small" style={{ width: '100%', textAlign: 'center' }}>
+          <span>Don&apos;t have an account?</span>
+          <Link href={signupHref} passHref>
+            <Button block>Sign Up</Button>
+          </Link>
+        </Space>
       </Space>
     </AuthCard>
   )

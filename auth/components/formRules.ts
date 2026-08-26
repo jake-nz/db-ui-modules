@@ -29,3 +29,10 @@ const passwordsMatch: Rule = ({ getFieldValue }) => ({
 })
 
 export const confirmPasswordRules = [passwordRequired, passwordsMatch]
+
+const nameRequired: Rule = {
+  required: true,
+  whitespace: true,
+  message: 'Please enter your name',
+}
+export const nameRules = [nameRequired]

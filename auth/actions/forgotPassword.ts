@@ -1,14 +1,7 @@
 'use server'
-import { Resend } from 'resend'
 import crypto from 'crypto'
 import { database } from '@database'
-
-const resendKey = process.env.RESEND_API_KEY
-if (!resendKey) throw new Error('RESEND_API_KEY not set')
-const resend = new Resend(resendKey)
-
-const emailFrom = process.env.EMAIL_FROM
-if (!emailFrom) throw new Error('EMAIL_FROM not set')
+import { sendEmail } from '../utils/sendEmail'
 
 export const forgotPassword = async ({ email, redirectTo }: { email: string; redirectTo: string }) => {
   // Find the user
@@ -39,8 +32,7 @@ export const forgotPassword = async ({ email, redirectTo }: { email: string; red
   const resetUrl = `${redirectTo}?token=${resetToken}`
 
   // Send the email
-  await resend.emails.send({
-    from: emailFrom,
+  await sendEmail({
     to: `${user.name}<${user.email}>`,
     subject: 'Reset Your Password',
     html: `

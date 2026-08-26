@@ -1,6 +1,12 @@
 import { Space } from 'antd'
 
-export const AuthLayout = ({ children }: { children: React.ReactNode }) => (
+type AuthLayoutProps = {
+  children: React.ReactNode
+  /** Page background, so apps can match their own theme */
+  background?: string
+}
+
+export const AuthLayout = ({ children, background = '#fafafa' }: AuthLayoutProps) => (
   <Space
     direction="vertical"
     size="large"
@@ -9,7 +15,7 @@ export const AuthLayout = ({ children }: { children: React.ReactNode }) => (
       minHeight: '100vh',
       alignItems: 'center',
       justifyContent: 'center',
-      background: '#fafafa',
+      background,
       padding: '16px 0',
     }}
   >
