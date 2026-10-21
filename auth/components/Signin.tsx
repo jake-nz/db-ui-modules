@@ -2,15 +2,21 @@
 import { Alert, Button, Form, Input, Space } from 'antd'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useState } from 'react'
+import { ReactNode, useState } from 'react'
 import { AuthCard } from './AuthCard'
 import { emailRules, passwordRules } from './formRules'
 import { signinWithCredentials } from '../actions/signinWithCredentials'
 
-export const Signin = () => {
+type SigninProps = {
+  // Extra content shown under the error when the email or password is wrong
+  invalidCredentialsNote?: ReactNode
+}
+
+export const Signin = ({ invalidCredentialsNote }: SigninProps) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [unverified, setUnverified] = useState(false)
+  const [invalidCredentials, setInvalidCredentials] = useState(false)
   const [form] = Form.useForm()
 
   const redirectPath = useSearchParams().get('redirect')
@@ -20,6 +26,7 @@ export const Signin = () => {
     setLoading(true)
     setError(null)
     setUnverified(false)
+    setInvalidCredentials(false)
     try {
       const response = await signinWithCredentials(credentials.email, credentials.password)
       if (!response.error) {
@@ -29,10 +36,12 @@ export const Signin = () => {
         console.error(response.error)
         setError(response.error)
         setUnverified(Boolean(response.unverified))
+        setInvalidCredentials(!response.unverified)
         setLoading(false)
       }
-    } catch (error: any) {
-      setError(error.message)
+    } catch (error) {
+      console.error(error)
+      setError('Something went wrong signing in, please try again')
       setLoading(false)
     }
   }
@@ -43,6 +52,7 @@ export const Signin = () => {
         {error && (
           <Alert
             message={error}
+            description={invalidCredentials ? invalidCredentialsNote : undefined}
             type="error"
             action={
               unverified ? (
